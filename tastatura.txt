@@ -1,2 +1,17 @@
-5
-11 22 33 44 55
+XX
+PF
+1
+9
+3
+A ON
+3
+C ON
+3
+X ON
+3
+B MAYBE
+3
+B ON
+2
+3
+C ON

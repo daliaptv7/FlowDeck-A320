@@ -1,0 +1,4 @@
+Demo flow (fictional procedure)
+PF B ON Battery on
+PM A ON Fuel pump on
+PF C ON APU master on
