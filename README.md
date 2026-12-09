@@ -1,13 +1,68 @@
-# Nu primesc notă pentru că nu am pus titlu și descriere
+# FlowDeck A320 – Pilot Flow & Checklist Trainer
 
-### Folosiți template-ul corespunzător grupei voastre!
+## Overview
 
-| Laborant  | Link template                                |
-|-----------|----------------------------------------------|
-| Dragoș B  | https://github.com/Ionnier/oop-template      |
-| Tiberiu M | https://github.com/MaximTiberiu/oop-template |
-| Marius MC | https://github.com/mcmarius/oop-template     |
+FlowDeck A320 is an interactive application developed in C++ that aims to simulate the preparation of an Airbus A320 cockpit, focusing on practicing cockpit flows, completing checklists, and understanding the different responsibilities of the Pilot Flying (PF) and Pilot Monitoring (PM).
 
+The application is designed to provide an interactive learning environment where users can practice cockpit procedures, improve their ability to memorize action sequences, and better understand crew coordination.
+
+## Current Status
+
+- [x] Project setup (CMake, GitHub Actions)
+- [ ] Core classes: `Control`, `Cockpit`, `FlowStep`, `Flow`, `TrainingSession`
+- [ ] Console prototype with an interactive menu and a demo scenario loaded from a data file
+
+Everything listed under *Planned Features* and *Planned Technologies* below is planned, not yet implemented.
+
+## Motivation
+
+My passion for aviation began during my childhood, when I used to fly with my sister in small aircraft at Tuzla Airport, Romania. Today, she is an Airbus A320 pilot.
+
+The idea for this project came from a conversation with her about the challenges she faced during her pilot training, particularly memorizing cockpit flows and understanding the different responsibilities of the Pilot Flying and Pilot Monitoring.
+
+She explained that an interactive application for practicing these procedures would have been extremely helpful during her training.
+
+Through FlowDeck A320, I aim to combine my passion for aviation with software development and create an application inspired by a real-world need.
+
+## Planned Features
+
+- **Interactive Cockpit:** a 2D cockpit inspired by the Airbus A320, featuring interactive switches, buttons, and instruments.
+- **Pilot Role Selection:** practice procedures as either Pilot Flying (PF) or Pilot Monitoring (PM).
+- **Flow Training:** practice cockpit action sequences from memory.
+- **Checklist Training:** verify cockpit configurations and identify incomplete checks.
+- **Virtual Crewmate:** simulate coordination between the two pilots using a rule-based virtual crewmate.
+- **Action Validation:** detect incorrect sequences, missed actions, and role-related mistakes.
+- **Training Modes:**
+  - *Study Mode* – guided learning with explanations and visual hints.
+  - *Practice Mode* – independent practice from memory.
+  - *Exam Mode* – performance evaluation without assistance.
+- **Performance Reports:** receive detailed feedback, scores, and statistics after each training session.
+- **Training History:** save previous sessions and track progress over time.
+- **Configurable Scenarios:** load cockpit configurations, flows, and checklists from external data files.
+
+## Project Objectives
+
+- Apply object-oriented programming principles to a real-world-inspired application.
+- Develop a modular, maintainable, and extensible software architecture.
+- Model cockpit components and their interactions.
+- Implement procedure validation and performance evaluation algorithms.
+- Create an intuitive and interactive user experience.
+
+## Planned Technologies
+
+- **C++23** – core application logic and object-oriented architecture.
+- **CMake** – build configuration.
+- **SFML** – interactive 2D graphical interface.
+- **nlohmann/json** – external data management.
+- **Git & GitHub** – version control and continuous integration (GitHub Actions).
+
+## Disclaimer
+
+FlowDeck A320 is an independent university project developed for educational and demonstration purposes. It is not affiliated with Airbus or any airline.
+
+Procedures and flows in this application are fictional or simplified and do not reproduce real Airbus or airline procedures. The application is not intended to replace certified flight training, official aircraft documentation, or airline Standard Operating Procedures (SOPs).
+
+---
 ## Instrucțiuni de compilare
 
 Proiectul este configurat cu CMake.
