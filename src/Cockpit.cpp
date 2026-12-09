@@ -35,6 +35,12 @@ bool Cockpit::hasControl(const std::string& id) const
                        [&id](const Control& control) { return control.getId() == id; });
 }
 
+bool Cockpit::isControlOn(const std::string& id) const
+{
+    return std::any_of(controls.begin(), controls.end(),
+                       [&id](const Control& control) { return control.getId() == id && control.isOn(); });
+}
+
 bool Cockpit::addControl(const Control& control)
 {
     if (std::find(controls.begin(), controls.end(), control) != controls.end())

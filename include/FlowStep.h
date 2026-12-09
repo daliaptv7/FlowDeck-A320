@@ -20,7 +20,7 @@ private:
     std::string description;
 
 public:
-    FlowStep(const std::string& controlId, bool expectedState, Role role, const std::string& description);
+    FlowStep(const std::string& newControlId, bool newExpectedState, Role newRole, const std::string& newDescription);
 
     const std::string& getControlId() const;
     bool getExpectedState() const;

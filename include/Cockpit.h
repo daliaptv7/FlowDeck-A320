@@ -29,6 +29,7 @@ public:
 
     bool addControl(const Control& control);
     bool hasControl(const std::string& id) const;
+    bool isControlOn(const std::string& id) const;
     ActionResult performAction(const std::string& id, bool newState);
     std::size_t countActive() const;
 
