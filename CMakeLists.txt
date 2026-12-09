@@ -139,7 +139,17 @@ add_executable(${MAIN_EXECUTABLE_NAME} main.cpp ${SOURCES}
         src/Flow.cpp
         src/FlowStep.cpp
         src/Role.cpp
-        src/TrainingSession.cpp)
+        src/TrainingSession.cpp
+        include/ProcedureStep.h
+        src/ProcedureStep.cpp
+        include/VerbalCallout.h
+        src/VerbalCallout.cpp
+        include/SwitchCheck.h
+        src/SwitchCheck.cpp
+        include/CrossCheck.h
+        src/CrossCheck.cpp
+        include/Checklist.h
+        src/Checklist.cpp)
 
 # NOTE: Add all defined targets (e.g. executables, libraries, etc. )
 # NOTE: RUN_SANITIZERS is optional, if it's not present it will default to true

@@ -6,10 +6,10 @@
 
 #include <iostream>
 
-TrainingSession::TrainingSession(const Cockpit& newCockpit, const Flow& newFlow, Role newUserRole)
-    : cockpit(newCockpit), flow(newFlow), userRole(newUserRole)
+TrainingSession::TrainingSession(const Cockpit& newCockpit, const Flow& newFlow, Role newUserRole,
+                                 const Checklist& newChecklist)
+    : cockpit(newCockpit), flow(newFlow), checklist(newChecklist), userRole(newUserRole)
 {
-
 }
 
 void TrainingSession::runCopilotSteps(std::ostream& out)
@@ -26,7 +26,7 @@ void TrainingSession::runCopilotSteps(std::ostream& out)
 
 std::size_t TrainingSession::totalMistakes() const
 {
-    return wrongOrder + wrongRole + wrongActions;
+    return wrongOrder + wrongRole + wrongActions + checklistMistakes;
 }
 
 void TrainingSession::start(std::ostream& out)
@@ -35,7 +35,10 @@ void TrainingSession::start(std::ostream& out)
     runCopilotSteps(out);
 }
 
-
+/* Proceseaza o actiune a utilizatorului:
+   1. o valideaza fata de flow (ordine si rol);
+   2. daca e corecta, schimba starea controlului in cockpit si lasa copilotul sa continue;
+   3. daca e gresita, cockpitul ramane neschimbat si greseala este inregistrata.*/
 StepResult TrainingSession::processAction(const std::string& controlId, bool state, std::ostream& out)
 {
     if (!cockpit.hasControl(controlId))
@@ -73,9 +76,34 @@ StepResult TrainingSession::processAction(const std::string& controlId, bool sta
     return result;
 }
 
+
+bool TrainingSession::answerChecklist(const std::string& response, std::ostream& out)
+{
+    if (!flow.isComplete())
+    {
+        out << "Finish the flow first, then run the checklist.\n";
+        return false;
+    }
+    const ProcedureStep* item = checklist.currentItem();
+    if (item == nullptr)
+    {
+        out << "The checklist is already complete.\n";
+        return false;
+    }
+    if (checklist.answerCurrent(response, cockpit))
+    {
+        ++correctActions;
+        out << "Checked.\n";
+        return true;
+    }
+    ++checklistMistakes;
+    out << "Not correct. Hint: " << item->hint() << '\n';
+    return false;
+}
+
 bool TrainingSession::isFinished() const
 {
-    return flow.isComplete();
+    return flow.isComplete() && checklist.isComplete();
 }
 
 void TrainingSession::generateReport(std::ostream& out) const
@@ -89,7 +117,9 @@ void TrainingSession::generateReport(std::ostream& out) const
         << (flow.isComplete() ? " (complete)" : " (incomplete)") << '\n'
         << "Correct actions: " << correctActions << '\n'
         << "Mistakes: " << totalMistakes() << " (out of order: " << wrongOrder << ", wrong role: " << wrongRole
-        << ", wrong action: " << wrongActions << ")\n"
+        << ", wrong action: " << wrongActions << ", checklist: " << checklistMistakes << ")\n"
+        << "Checklist: " << (checklist.isComplete() ? "complete" : "incomplete")
+        << " (cockpit checks: " << checklist.countCockpitChecks() << ")\n"
         << "Accuracy: " << accuracy << "%\n";
 }
 
@@ -103,8 +133,13 @@ const Flow& TrainingSession::getFlow() const
     return flow;
 }
 
+const Checklist& TrainingSession::getChecklist() const
+{
+    return checklist;
+}
+
 std::ostream& operator<<(std::ostream& os, const TrainingSession& session)
 {
-    os << "Role: " << toString(session.userRole) << '\n' << session.cockpit << session.flow;
+    os << "Role: " << toString(session.userRole) << '\n' << session.cockpit << session.flow << session.checklist;
     return os;
 }

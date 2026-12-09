@@ -2,6 +2,8 @@ XX
 PF
 1
 9
+5
+SET
 3
 A ON
 3
@@ -15,3 +17,16 @@ B ON
 2
 3
 C ON
+4
+5
+ON
+5
+OFF
+5
+ON
+5
+COMPLETE
+5
+SET
+5
+SET CHECKED

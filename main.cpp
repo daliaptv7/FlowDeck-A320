@@ -1,12 +1,17 @@
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <optional>
 #include <string>
 
+#include "Checklist.h"
 #include "Cockpit.h"
+#include "CrossCheck.h"
 #include "Flow.h"
 #include "Role.h"
+#include "SwitchCheck.h"
 #include "TrainingSession.h"
+#include "VerbalCallout.h"
 
 int main()
 {
@@ -23,6 +28,13 @@ int main()
     const Cockpit cockpit = Cockpit::fromStream(controlsFile);
     const Flow flow = Flow::fromStream(flowFile);
 
+    // Upcast: fiecare make_unique<Derivata> devine unique_ptr<ProcedureStep> in Checklist.
+    Checklist checklist("After start (fictional)");
+    checklist.addItem(std::make_unique<SwitchCheck>("BATTERY", "ON", Role::PM, "B", true));
+    checklist.addItem(std::make_unique<SwitchCheck>("APU MASTER", "ON", Role::PM, "C", true));
+    checklist.addItem(std::make_unique<VerbalCallout>("BRIEFING", "COMPLETE", Role::PF));
+    checklist.addItem(std::make_unique<CrossCheck>("ALTIMETERS", "SET", Role::PF));
+
     std::optional<Role> role;
     while (!role.has_value())
     {
@@ -35,7 +47,7 @@ int main()
         role = roleFromString(roleText);
     }
 
-    TrainingSession session(cockpit, flow, *role);
+    TrainingSession session(cockpit, flow, *role, checklist);
     session.start(std::cout);
 
     while (!session.isFinished())
@@ -43,6 +55,8 @@ int main()
         std::cout << "\n1. Show cockpit\n"
                   << "2. Show flow progress\n"
                   << "3. Perform action\n"
+                  << "4. Show checklist\n"
+                  << "5. Answer checklist item\n"
                   << "0. End session\n"
                   << "Option: ";
         std::string option;
@@ -74,6 +88,24 @@ int main()
                 continue;
             }
             session.processAction(controlId, stateText == "ON", std::cout);
+        }
+        else if (option == "4")
+        {
+            std::cout << session.getChecklist();
+        }
+        else if (option == "5")
+        {
+            const ProcedureStep* item = session.getChecklist().currentItem();
+            if (item != nullptr)
+            {
+                std::cout << toString(item->getRole()) << ": " << item->getChallenge() << " ... ? ";
+            }
+            std::string response;
+            if (!std::getline(std::cin >> std::ws, response))
+            {
+                break;
+            }
+            session.answerChecklist(response, std::cout);
         }
         else
         {
