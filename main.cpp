@@ -121,6 +121,7 @@ int main()
 
         std::cout << '\n';
         session.generateReport(std::cout);
+        std::cout << "Sessions started: " << TrainingSession::getSessionsStarted() << '\n';
         return 0;
     }
     catch (const FlowDeckError& e)

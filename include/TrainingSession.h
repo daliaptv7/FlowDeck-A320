@@ -26,6 +26,8 @@ private:
     std::size_t wrongRole = 0;
     std::size_t wrongActions = 0;
     std::size_t checklistMistakes = 0;
+    std::size_t sessionId;
+    static std::size_t nextSessionId;
 
     void runCopilotSteps(std::ostream& out);
     std::size_t totalMistakes() const;
@@ -42,6 +44,8 @@ public:
     const Cockpit& getCockpit() const;
     const Flow& getFlow() const;
     const Checklist& getChecklist() const;
+
+    static std::size_t getSessionsStarted();
 
     friend std::ostream& operator<<(std::ostream& os, const TrainingSession& session);
 };

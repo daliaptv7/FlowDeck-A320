@@ -6,9 +6,12 @@
 
 #include <iostream>
 
+// Definitia atributului static in afara oricarei functii
+std::size_t TrainingSession::nextSessionId = 1;
+
 TrainingSession::TrainingSession(const Cockpit& newCockpit, const Flow& newFlow, Role newUserRole,
                                  const Checklist& newChecklist)
-    : cockpit(newCockpit), flow(newFlow), checklist(newChecklist), userRole(newUserRole)
+    : cockpit(newCockpit), flow(newFlow), checklist(newChecklist), userRole(newUserRole), sessionId(nextSessionId++)
 {
 }
 
@@ -112,6 +115,7 @@ void TrainingSession::generateReport(std::ostream& out) const
     const std::size_t accuracy = attempts == 0 ? 0 : correctActions * 100 / attempts;
 
     out << "=== Training report ===\n"
+        << "Session #" << sessionId << '\n'
         << "Role: " << toString(userRole) << '\n'
         << "Flow progress: " << flow.completedSteps() << "/" << flow.totalSteps()
         << (flow.isComplete() ? " (complete)" : " (incomplete)") << '\n'
@@ -136,6 +140,11 @@ const Flow& TrainingSession::getFlow() const
 const Checklist& TrainingSession::getChecklist() const
 {
     return checklist;
+}
+
+std::size_t TrainingSession::getSessionsStarted()
+{
+    return nextSessionId - 1;
 }
 
 std::ostream& operator<<(std::ostream& os, const TrainingSession& session)
