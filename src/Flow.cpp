@@ -8,39 +8,11 @@
 #include <iostream>
 #include <iterator>
 #include <sstream>
+#include "Exceptions.h"
 
 Flow::Flow(const std::string& newName)
     : name(newName)
 {
-}
-
-Flow Flow::fromStream(std::istream& is)
-{
-    std::string flowName;
-    std::getline(is, flowName);
-    Flow flow(flowName);
-
-    std::string line;
-    while (std::getline(is, line))
-    {
-        std::istringstream lineStream(line);
-        std::string roleText;
-        std::string controlId;
-        std::string stateText;
-        if (!(lineStream >> roleText >> controlId >> stateText))
-        {
-            continue;
-        }
-        const std::optional<Role> role = roleFromString(roleText);
-        if (!role.has_value() || (stateText != "ON" && stateText != "OFF"))
-        {
-            continue;
-        }
-        std::string description;
-        std::getline(lineStream >> std::ws, description);
-        flow.addStep(FlowStep(controlId, stateText == "ON", *role, description));
-    }
-    return flow;
 }
 
 void Flow::addStep(const FlowStep& step)
@@ -122,4 +94,41 @@ std::ostream& operator<<(std::ostream& os, const Flow& flow)
         os << (i < flow.currentIndex ? "  [x] " : "  [ ] ") << flow.steps[i] << '\n';
     }
     return os;
+}
+
+Flow Flow::fromStream(std::istream& is)
+{
+    std::string flowName;
+    std::getline(is, flowName);
+    Flow flow(flowName);
+
+    std::size_t lineNumber = 1;
+    std::string line;
+    while (std::getline(is, line))
+    {
+        lineNumber++;
+
+        if (line.empty())
+        {
+            continue;
+        }
+
+        std::istringstream lineStream(line);
+        std::string roleText;
+        std::string controlId;
+        std::string stateText;
+        if (!(lineStream >> roleText >> controlId >> stateText))
+        {
+            throw ParseError(lineNumber, line);
+        }
+        const std::optional<Role> role = roleFromString(roleText);
+        if (!role.has_value() || (stateText != "ON" && stateText != "OFF"))
+        {
+            throw ParseError(lineNumber, line);
+        }
+        std::string description;
+        std::getline(lineStream >> std::ws, description);
+        flow.addStep(FlowStep(controlId, stateText == "ON", *role, description));
+    }
+    return flow;
 }
