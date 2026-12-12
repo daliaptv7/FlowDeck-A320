@@ -45,7 +45,7 @@ void TrainingSession::start(std::ostream& out)
    1. salveaza o poza a sesiunii (Memento) pentru Undo;
    2. o valideaza fata de flow (ordine si rol);
    3. daca e corecta, o aplica, iar copilotul continua;
-   4. daca e gresita, switch-ul se muta totusi (ca in realitate), flow-ul nu avanseaza, greseala e numarata, iar utilizatorul o poate anula cu Undo. */
+   4. daca e gresita, switch-ul se muta totusi, flow-ul nu avanseaza, greseala e numarata, iar utilizatorul o poate anula cu Undo. */
 StepResult TrainingSession::processAction(const std::string& controlId, bool state, std::ostream& out)
 {
     if (!cockpit.hasControl(controlId))
@@ -75,7 +75,8 @@ StepResult TrainingSession::processAction(const std::string& controlId, bool sta
         return result;
     }
 
-    if (cockpit.isControlOn(controlId) != state)
+    const bool switchMoved = cockpit.isControlOn(controlId) != state;
+    if (switchMoved)
     {
         history.push(before);
         cockpit.performAction(controlId, state);
@@ -100,7 +101,14 @@ StepResult TrainingSession::processAction(const std::string& controlId, bool sta
     case StepResult::FlowComplete:
         break;
     }
-    out << "The switch moved anyway. Use Undo to revert it.\n";
+    if (switchMoved)
+    {
+        out << "The switch moved anyway. Use Undo to revert it.\n";
+    }
+    else
+    {
+        out << "Nothing changed: the switch was already in that state.\n";
+    }
     return result;
 }
 
