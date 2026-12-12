@@ -37,8 +37,40 @@ std::size_t TrainingSession::totalMistakes() const
 
 void TrainingSession::start(std::ostream& out)
 {
+    printInstructions(out);
     out << "Session started as " << toString(userRole) << ".\n";
     runCopilotSteps(out);
+    out << '\n' << cockpit;
+}
+
+void TrainingSession::printInstructions(std::ostream& out) const
+{
+    out << "=== How to play ===\n"
+        << "You are " << toString(userRole) << ". The virtual crewmate does the other pilot's steps.\n"
+        << "1) Do the flow: choose 3 (or type the action directly), e.g. B ON.\n"
+        << "2) When the flow is complete, answer the checklist with option 5.\n"
+        << "Mistakes are counted. A wrong switch still moves: use 6 (Undo) to revert it.\n"
+        << "Stuck? Choose 8 (Hint). Option 7 shows what happened so far.\n\n";
+}
+
+void TrainingSession::hint(std::ostream& out)
+{
+    ++hintsUsed;
+    const FlowStep* step = flow.expectedStep();
+    if (step != nullptr)
+    {
+        out << "Hint - next flow step: " << *step << '\n'
+        << "Type: " << step->getControlId() << (step->getExpectedState() ? " ON" : " OFF") << '\n';
+        return;
+    }
+    const ProcedureStep* item = checklist.currentItem();
+    
+    if (item != nullptr)
+    {
+        out << "Hint - checklist: " << item->hint() << '\n';
+        return;
+    }
+    out << "Nothing left to do. Choose 0 to see your report.\n";
 }
 
 /* Proceseaza o actiune a utilizatorului:
@@ -157,7 +189,9 @@ void TrainingSession::generateReport(std::ostream& out) const
         << ", wrong action: " << wrongActions << ", checklist: " << checklistMistakes << ")\n"
         << "Checklist: " << (checklist.isComplete() ? "complete" : "incomplete")
         << " (cockpit checks: " << checklist.countCockpitChecks() << ")\n"
-        << "Accuracy: " << accuracy << "%\n";
+        << "Accuracy: " << accuracy << "%\n"
+        << "Accuracy: " << accuracy << "%\n"
+        << "Hints used: " << hintsUsed << '\n';
 }
 
 const Cockpit& TrainingSession::getCockpit() const

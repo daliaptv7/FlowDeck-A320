@@ -28,6 +28,7 @@ private:
     std::size_t wrongRole = 0;
     std::size_t wrongActions = 0;
     std::size_t checklistMistakes = 0;
+    std::size_t hintsUsed = 0;
     std::size_t sessionId;
     History<SessionMemento> history;
     History<std::string> actionLog;
@@ -42,6 +43,8 @@ public:
     TrainingSession(const Cockpit& newCockpit, const Flow& newFlow, Role newUserRole, const Checklist& newChecklist);
 
     void start(std::ostream& out);
+    void printInstructions(std::ostream& out) const;
+    void hint(std::ostream& out);
     StepResult processAction(const std::string& controlId, bool state, std::ostream& out);
     bool answerChecklist(const std::string& response, std::ostream& out);
     bool isFinished() const;
