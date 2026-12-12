@@ -63,6 +63,7 @@ int main()
                       << "3. Perform action\n"
                       << "4. Show checklist\n"
                       << "5. Answer checklist item\n"
+                      << "6. Undo last action (" << session.undoAvailable() << " available)\n"
                       << "0. End session\n"
                       << "Option: ";
             std::string option;
@@ -112,6 +113,10 @@ int main()
                     break;
                 }
                 session.answerChecklist(response, std::cout);
+            }
+            else if (option == "6")
+            {
+                session.undo(std::cout);
             }
             else
             {

@@ -13,6 +13,8 @@
 #include "Cockpit.h"
 #include "Flow.h"
 #include "Role.h"
+#include "History.h"
+
 
 class TrainingSession
 {
@@ -27,6 +29,8 @@ private:
     std::size_t wrongActions = 0;
     std::size_t checklistMistakes = 0;
     std::size_t sessionId;
+    History<Cockpit> cockpitHistory;
+    History<Flow> flowHistory;
     static std::size_t nextSessionId;
 
     void runCopilotSteps(std::ostream& out);
@@ -44,6 +48,9 @@ public:
     const Cockpit& getCockpit() const;
     const Flow& getFlow() const;
     const Checklist& getChecklist() const;
+
+    bool undo(std::ostream& out);
+    std::size_t undoAvailable() const;
 
     static std::size_t getSessionsStarted();
 

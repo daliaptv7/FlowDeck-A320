@@ -11,7 +11,8 @@ std::size_t TrainingSession::nextSessionId = 1;
 
 TrainingSession::TrainingSession(const Cockpit& newCockpit, const Flow& newFlow, Role newUserRole,
                                  const Checklist& newChecklist)
-    : cockpit(newCockpit), flow(newFlow), checklist(newChecklist), userRole(newUserRole), sessionId(nextSessionId++)
+    : cockpit(newCockpit), flow(newFlow), checklist(newChecklist), userRole(newUserRole),
+                        sessionId(nextSessionId++), cockpitHistory(10), flowHistory(10)
 {
 }
 
@@ -51,10 +52,15 @@ StepResult TrainingSession::processAction(const std::string& controlId, bool sta
         return StepResult::WrongAction;
     }
 
+    const Cockpit cockpitBefore = cockpit;
+    const Flow flowBefore = flow;
+
     const StepResult result = flow.validateAction(controlId, state, userRole);
     switch (result)
     {
     case StepResult::Correct:
+        cockpitHistory.push(cockpitBefore);
+        flowHistory.push(flowBefore);
         ++correctActions;
         cockpit.performAction(controlId, state);
         out << "Correct.\n";
@@ -140,6 +146,24 @@ const Flow& TrainingSession::getFlow() const
 const Checklist& TrainingSession::getChecklist() const
 {
     return checklist;
+}
+
+bool TrainingSession::undo(std::ostream& out)
+{
+    if (cockpitHistory.empty())
+    {
+        out << "Nothing to undo.\n";
+        return false;
+    }
+    cockpit = cockpitHistory.pop();
+    flow = flowHistory.pop();
+    out << "Last action undone.\n";
+    return true;
+}
+
+std::size_t TrainingSession::undoAvailable() const
+{
+    return cockpitHistory.size();
 }
 
 std::size_t TrainingSession::getSessionsStarted()
