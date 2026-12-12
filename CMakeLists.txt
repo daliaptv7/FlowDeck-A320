@@ -153,7 +153,9 @@ add_executable(${MAIN_EXECUTABLE_NAME} main.cpp ${SOURCES}
         include/Exceptions.h
         src/Exceptions.cpp
         include/SessionMemento.h
-        src/SessionMemento.cpp)
+        src/SessionMemento.cpp
+        include/ProcedureStepFactory.h
+        src/ProcedureStepFactory.cpp)
 
 # NOTE: Add all defined targets (e.g. executables, libraries, etc. )
 # NOTE: RUN_SANITIZERS is optional, if it's not present it will default to true
