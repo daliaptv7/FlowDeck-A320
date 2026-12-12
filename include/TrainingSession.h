@@ -14,7 +14,7 @@
 #include "Flow.h"
 #include "Role.h"
 #include "History.h"
-
+#include "SessionMemento.h"
 
 class TrainingSession
 {
@@ -29,12 +29,14 @@ private:
     std::size_t wrongActions = 0;
     std::size_t checklistMistakes = 0;
     std::size_t sessionId;
-    History<Cockpit> cockpitHistory;
-    History<Flow> flowHistory;
+    History<SessionMemento> history;
+    History<std::string> actionLog;
     static std::size_t nextSessionId;
 
     void runCopilotSteps(std::ostream& out);
     std::size_t totalMistakes() const;
+    SessionMemento createMemento() const;
+    void restore(const SessionMemento& memento);
 
 public:
     TrainingSession(const Cockpit& newCockpit, const Flow& newFlow, Role newUserRole, const Checklist& newChecklist);
@@ -51,6 +53,7 @@ public:
 
     bool undo(std::ostream& out);
     std::size_t undoAvailable() const;
+    void printLog(std::ostream& out) const;
 
     static std::size_t getSessionsStarted();
 

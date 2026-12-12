@@ -12,7 +12,7 @@ std::size_t TrainingSession::nextSessionId = 1;
 TrainingSession::TrainingSession(const Cockpit& newCockpit, const Flow& newFlow, Role newUserRole,
                                  const Checklist& newChecklist)
     : cockpit(newCockpit), flow(newFlow), checklist(newChecklist), userRole(newUserRole),
-                        sessionId(nextSessionId++), cockpitHistory(10), flowHistory(10)
+                        sessionId(nextSessionId++), history(10), actionLog(50)
 {
 }
 
@@ -22,6 +22,8 @@ void TrainingSession::runCopilotSteps(std::ostream& out)
     while (step != nullptr && step->getRole() != userRole)
     {
         out << "Copilot " << *step << '\n';
+        actionLog.push("Copilot " + toString(step->getRole()) + ": " + step->getControlId()
+                       + (step->getExpectedState() ? " ON" : " OFF"));
         cockpit.performAction(step->getControlId(), step->getExpectedState());
         flow.validateAction(step->getControlId(), step->getExpectedState(), step->getRole());
         step = flow.expectedStep();
@@ -40,9 +42,10 @@ void TrainingSession::start(std::ostream& out)
 }
 
 /* Proceseaza o actiune a utilizatorului:
-   1. o valideaza fata de flow (ordine si rol);
-   2. daca e corecta, schimba starea controlului in cockpit si lasa copilotul sa continue;
-   3. daca e gresita, cockpitul ramane neschimbat si greseala este inregistrata.*/
+   1. salveaza o poza a sesiunii (Memento) pentru Undo;
+   2. o valideaza fata de flow (ordine si rol);
+   3. daca e corecta, o aplica, iar copilotul continua;
+   4. daca e gresita, switch-ul se muta totusi (ca in realitate), flow-ul nu avanseaza, greseala e numarata, iar utilizatorul o poate anula cu Undo. */
 StepResult TrainingSession::processAction(const std::string& controlId, bool state, std::ostream& out)
 {
     if (!cockpit.hasControl(controlId))
@@ -52,20 +55,35 @@ StepResult TrainingSession::processAction(const std::string& controlId, bool sta
         return StepResult::WrongAction;
     }
 
-    const Cockpit cockpitBefore = cockpit;
-    const Flow flowBefore = flow;
+    const SessionMemento before = createMemento();
+    const std::string actionText = toString(userRole) + ": " + controlId + (state ? " ON" : " OFF");
 
     const StepResult result = flow.validateAction(controlId, state, userRole);
-    switch (result)
+    if (result == StepResult::Correct)
     {
-    case StepResult::Correct:
-        cockpitHistory.push(cockpitBefore);
-        flowHistory.push(flowBefore);
+        history.push(before);
         ++correctActions;
         cockpit.performAction(controlId, state);
+        actionLog.push(actionText);
         out << "Correct.\n";
         runCopilotSteps(out);
-        break;
+        return result;
+    }
+    if (result == StepResult::FlowComplete)
+    {
+        out << "The flow is already complete.\n";
+        return result;
+    }
+
+    if (cockpit.isControlOn(controlId) != state)
+    {
+        history.push(before);
+        cockpit.performAction(controlId, state);
+        actionLog.push(actionText + " (mistake)");
+    }
+
+    switch (result)
+    {
     case StepResult::WrongRole:
         ++wrongRole;
         out << "Wrong role: this step belongs to the other pilot.\n";
@@ -78,10 +96,11 @@ StepResult TrainingSession::processAction(const std::string& controlId, bool sta
         ++wrongActions;
         out << "Wrong action: it is not part of the remaining flow.\n";
         break;
+    case StepResult::Correct:
     case StepResult::FlowComplete:
-        out << "The flow is already complete.\n";
         break;
     }
+    out << "The switch moved anyway. Use Undo to revert it.\n";
     return result;
 }
 
@@ -148,22 +167,38 @@ const Checklist& TrainingSession::getChecklist() const
     return checklist;
 }
 
+SessionMemento TrainingSession::createMemento() const
+{
+    return SessionMemento(cockpit, flow);
+}
+
+void TrainingSession::restore(const SessionMemento& memento)
+{
+    cockpit = memento.cockpit;
+    flow = memento.flow;
+}
+
 bool TrainingSession::undo(std::ostream& out)
 {
-    if (cockpitHistory.empty())
+    if (history.empty())
     {
         out << "Nothing to undo.\n";
         return false;
     }
-    cockpit = cockpitHistory.pop();
-    flow = flowHistory.pop();
+    restore(history.pop());
+    actionLog.push("Undo");
     out << "Last action undone.\n";
     return true;
 }
 
 std::size_t TrainingSession::undoAvailable() const
 {
-    return cockpitHistory.size();
+    return history.size();
+}
+
+void TrainingSession::printLog(std::ostream& out) const {
+    out << "Action log:\n";
+    actionLog.print(out);
 }
 
 std::size_t TrainingSession::getSessionsStarted()

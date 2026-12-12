@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <deque>
+#include <ostream>
 
 template <typename T>
 class History
@@ -42,6 +43,14 @@ public:
     std::size_t size() const
     {
         return items.size();
+    }
+
+    void print(std::ostream& os) const
+    {
+        for (const T& item : items)
+        {
+            os << "  - " << item << '\n';
+        }
     }
 };
 

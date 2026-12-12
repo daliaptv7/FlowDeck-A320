@@ -64,6 +64,7 @@ int main()
                       << "4. Show checklist\n"
                       << "5. Answer checklist item\n"
                       << "6. Undo last action (" << session.undoAvailable() << " available)\n"
+                      << "7. Info (action log)\n"
                       << "0. End session\n"
                       << "Option: ";
             std::string option;
@@ -117,6 +118,10 @@ int main()
             else if (option == "6")
             {
                 session.undo(std::cout);
+            }
+            else if (option == "7")
+            {
+                session.printLog(std::cout);
             }
             else
             {
