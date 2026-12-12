@@ -14,11 +14,26 @@ The application is designed to provide an interactive learning environment where
 - [x] Abstract `ProcedureStep` hierarchy (`VerbalCallout`, `SwitchCheck`, `CrossCheck`) and `Checklist` with deep copy via `clone()`
 - [x] Exception hierarchy (`FlowDeckError`, `DataFileError`, `ParseError`)
 - [x] Static session counter in `TrainingSession`
-- [ ] Template class with two instantiations
-- [ ] Second STL container
-- [ ] Two design patterns (Factory, Command/Undo)
+- [X] Template class with two instantiations
+- [X] Second STL container
+- [X] Two design patterns (Factory, Command/Undo)
 
 Everything listed under *Planned Features* and *Planned Technologies* below is planned, not yet implemented.
+
+## How to use
+
+1. Build the `oop` target (CLion or CMake). The `data/` folder is copied next to the executable automatically.
+2. Choose your role: `PF` or `PM`. A virtual crewmate performs the other pilot's steps.
+3. Menu:
+   - `1` show cockpit, `2` show flow progress
+   - `3` perform an action, e.g. `B ON`
+   - `4` show checklist, `5` answer the current checklist item (after the flow is complete)
+   - `6` undo last action, `7` action log, `0` end session and show the report
+4. Wrong actions (wrong role, wrong order, not in the flow) are counted as mistakes. The switch moves anyway, like in a real cockpit; use Undo to revert it.
+
+Example (PF): `3` → `B ON` (the crewmate does `A ON`) → `3` → `C ON` → `5` → `ON`, `ON`, `COMPLETE`, `SET CHECKED`.
+
+Scenarios are plain text files in `data/` (`controls.txt`, `flow_demo.txt`, `checklist.txt`), so new fictional procedures can be added without recompiling.
 
 ## Motivation
 
@@ -139,14 +154,14 @@ Nerespectarea duce la nepunctarea proiectului
   - ilustrati upcasting-ul în blocurile catch
   - minim folosit într-un loc în care tratarea erorilor în modurile clasice este mai dificilă
 - [X] folosirea unei clase abstracte [*](https://github.com/Ionnier/poo/tree/main/labs/L04#clase-abstracte)
-- [ ] clase template
-  - [ ] crearea unei clase template [*](https://github.com/Ionnier/poo/tree/main/labs/L08)
-  - [ ] 2 instanțieri ale acestei clase
-- [ ] STL [*](https://github.com/Ionnier/poo/tree/main/labs/L07#stl)
-  - [ ] utilizarea a două structuri (containere) diferite (vector, list sau orice alt container care e mai mult sau mai putin un array)
+- [X] clase template
+  - [X] crearea unei clase template [*](https://github.com/Ionnier/poo/tree/main/labs/L08)
+  - [X] 2 instanțieri ale acestei clase
+- [X] STL [*](https://github.com/Ionnier/poo/tree/main/labs/L07#stl)
+  - [X] utilizarea a două structuri (containere) diferite (vector, list sau orice alt container care e mai mult sau mai putin un array)
   - [X] utilizarea a unui algoritm cu funcție lambda (de exemplu, sort, transform)
--  [ ] Design Patterns [*](https://github.com/Ionnier/poo/tree/main/labs/L08)
-  - [ ] utilizarea a două șabloane de proiectare
+-  [X] Design Patterns [*](https://github.com/Ionnier/poo/tree/main/labs/L08)
+  - [X] utilizarea a două șabloane de proiectare
 
 ### Observații
 
