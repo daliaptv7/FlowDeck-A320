@@ -17,21 +17,24 @@ The application is designed to provide an interactive learning environment where
 - [X] Template class with two instantiations
 - [X] Second STL container
 - [X] Two design patterns (Factory, Command/Undo)
+- [x] Interactive help: instructions, hints, checklist mode, direct actions
 
 Everything listed under *Planned Features* and *Planned Technologies* below is planned, not yet implemented.
 
 ## How to use
 
-1. Build the `oop` target (CLion or CMake). The `data/` folder is copied next to the executable automatically.
+1. Build and run the project (see the build instructions below). The `data/` folder is copied next to the executable automatically.
 2. Choose your role: `PF` or `PM`. A virtual crewmate performs the other pilot's steps.
-3. Menu:
+3. Do the flow by typing an action directly at the prompt, e.g. `B ON`.
+4. Menu options:
    - `1` show cockpit, `2` show flow progress
-   - `3` perform an action, e.g. `B ON`
-   - `4` show checklist, `5` answer the current checklist item (after the flow is complete)
-   - `6` undo last action, `7` action log, `0` end session and show the report
-4. Wrong actions (wrong role, wrong order, not in the flow) are counted as mistakes. The switch moves anyway, like in a real cockpit; use Undo to revert it.
+   - `3` show checklist, `4` run checklist (answer the items one after another; type `HINT` for a hint, `BACK` for the menu)
+   - `5` undo last action, `6` action log
+   - `7` hint, `8` help (instructions)
+   - `0` end session and show the report
+5. Wrong actions (wrong role, wrong order, not in the flow) are counted as mistakes. The switch moves anyway, like in a real cockpit; use Undo to revert it. Hints are counted in the report.
 
-Example (PF): `3` → `B ON` (the crewmate does `A ON`) → `3` → `C ON` → `5` → `ON`, `ON`, `COMPLETE`, `SET CHECKED`.
+Example (PF): `B ON` (the crewmate does `A ON`) → `C ON` → `4` → `battery on`, `APU MASTER ON`, `complete`, `set checked`.
 
 Scenarios are plain text files in `data/` (`controls.txt`, `flow_demo.txt`, `checklist.txt`), so new fictional procedures can be added without recompiling.
 
