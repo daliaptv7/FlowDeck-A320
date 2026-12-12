@@ -13,6 +13,7 @@
 #include "TrainingSession.h"
 #include "VerbalCallout.h"
 #include "Exceptions.h"
+#include "ProcedureStepFactory.h"
 
 int main()
 {
@@ -34,12 +35,13 @@ int main()
         const Cockpit cockpit = Cockpit::fromStream(controlsFile);
         const Flow flow = Flow::fromStream(flowFile);
 
-        // Upcast: fiecare make_unique<Derivata> devine unique_ptr<ProcedureStep> in Checklist.
-        Checklist checklist("After start (fictional)");
-        checklist.addItem(std::make_unique<SwitchCheck>("BATTERY", "ON", Role::PM, "B", true));
-        checklist.addItem(std::make_unique<SwitchCheck>("APU MASTER", "ON", Role::PM, "C", true));
-        checklist.addItem(std::make_unique<VerbalCallout>("BRIEFING", "COMPLETE", Role::PF));
-        checklist.addItem(std::make_unique<CrossCheck>("ALTIMETERS", "SET", Role::PF));
+        std::ifstream checklistFile("data/checklist.txt");
+        if (!checklistFile)
+        {
+            throw DataFileError("data/checklist.txt");
+        }
+        // Factory: citește fișierul și creează SwitchCheck / VerbalCallout / CrossCheck (upcast la ProcedureStep).
+        const Checklist checklist = ProcedureStepFactory::loadChecklist(checklistFile);
 
         std::optional<Role> role;
         while (!role.has_value())
