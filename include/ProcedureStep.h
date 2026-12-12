@@ -28,6 +28,7 @@ public:
     virtual std::string hint() const = 0;
 
     virtual std::unique_ptr<ProcedureStep> clone() const = 0;
+    virtual std::string expectedResponse() const;
 
     const std::string& getChallenge() const;
     Role getRole() const;

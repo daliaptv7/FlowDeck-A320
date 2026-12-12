@@ -24,6 +24,11 @@ Role ProcedureStep::getRole() const
     return role;
 }
 
+std::string ProcedureStep::expectedResponse() const
+{
+    return awaitingAnswer;
+}
+
 std::ostream& operator<<(std::ostream& os, const ProcedureStep& step)
 {
     os << toString(step.role) << ": " << step.challenge << " ... " << step.awaitingAnswer;
