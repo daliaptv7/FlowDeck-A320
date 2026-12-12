@@ -5,16 +5,17 @@
 #include "TrainingSession.h"
 
 #include <iostream>
+#include <cctype>
+#include <algorithm>
 
-// Definitia atributului static in afara oricarei functii
 std::size_t TrainingSession::nextSessionId = 1;
 
 TrainingSession::TrainingSession(const Cockpit& newCockpit, const Flow& newFlow, Role newUserRole,
                                  const Checklist& newChecklist)
-    : cockpit(newCockpit), flow(newFlow), checklist(newChecklist), userRole(newUserRole),
-                        sessionId(nextSessionId++), history(10), actionLog(50)
+    : cockpit(newCockpit), flow(newFlow), checklist(newChecklist), userRole(newUserRole), sessionId(nextSessionId++), history(10), actionLog(50)
 {
 }
+
 
 void TrainingSession::runCopilotSteps(std::ostream& out)
 {
@@ -35,6 +36,7 @@ std::size_t TrainingSession::totalMistakes() const
     return wrongOrder + wrongRole + wrongActions + checklistMistakes;
 }
 
+
 void TrainingSession::start(std::ostream& out)
 {
     printInstructions(out);
@@ -43,15 +45,17 @@ void TrainingSession::start(std::ostream& out)
     out << '\n' << cockpit;
 }
 
+
 void TrainingSession::printInstructions(std::ostream& out) const
 {
     out << "=== How to play ===\n"
         << "You are " << toString(userRole) << ". The virtual crewmate does the other pilot's steps.\n"
-        << "1) Do the flow: choose 3 (or type the action directly), e.g. B ON.\n"
-        << "2) When the flow is complete, answer the checklist with option 5.\n"
-        << "Mistakes are counted. A wrong switch still moves: use 6 (Undo) to revert it.\n"
-        << "Stuck? Choose 8 (Hint). Option 7 shows what happened so far.\n\n";
+        << "1) Do the flow: type an action at the menu prompt, e.g. B ON.\n"
+        << "2) When the flow is complete, choose 4 to run the checklist.\n"
+        << "Mistakes are counted. A wrong switch still moves: use 5 (Undo) to revert it.\n"
+        << "Stuck? Choose 7 (Hint) before guessing. Hints are counted in the report.\n\n";
 }
+
 
 void TrainingSession::hint(std::ostream& out)
 {
@@ -60,24 +64,23 @@ void TrainingSession::hint(std::ostream& out)
     if (step != nullptr)
     {
         out << "Hint - next flow step: " << *step << '\n'
-        << "Type: " << step->getControlId() << (step->getExpectedState() ? " ON" : " OFF") << '\n';
+            << "Type: " << step->getControlId() << (step->getExpectedState() ? " ON" : " OFF") << '\n';
         return;
     }
     const ProcedureStep* item = checklist.currentItem();
-    
     if (item != nullptr)
     {
+        // Apel virtual: se executa hint() din SwitchCheck / VerbalCallout / CrossCheck.
         out << "Hint - checklist: " << item->hint() << '\n';
         return;
     }
     out << "Nothing left to do. Choose 0 to see your report.\n";
 }
 
-/* Proceseaza o actiune a utilizatorului:
-   1. salveaza o poza a sesiunii (Memento) pentru Undo;
-   2. o valideaza fata de flow (ordine si rol);
-   3. daca e corecta, o aplica, iar copilotul continua;
-   4. daca e gresita, switch-ul se muta totusi, flow-ul nu avanseaza, greseala e numarata, iar utilizatorul o poate anula cu Undo. */
+// Proceseaza o actiune a utilizatorului:
+// 1. o valideaza fata de flow (ordine si rol);
+// 2. daca e corecta, schimba starea controlului in cockpit si lasa copilotul sa continue;
+// 3. daca e gresita, cockpitul ramane neschimbat si greseala este inregistrata.
 StepResult TrainingSession::processAction(const std::string& controlId, bool state, std::ostream& out)
 {
     if (!cockpit.hasControl(controlId))
@@ -107,6 +110,7 @@ StepResult TrainingSession::processAction(const std::string& controlId, bool sta
         return result;
     }
 
+    // Mod realist: actiunea gresita se aplica totusi in cockpit, dar flow-ul nu avanseaza.
     const bool switchMoved = cockpit.isControlOn(controlId) != state;
     if (switchMoved)
     {
@@ -144,7 +148,6 @@ StepResult TrainingSession::processAction(const std::string& controlId, bool sta
     return result;
 }
 
-
 bool TrainingSession::answerChecklist(const std::string& response, std::ostream& out)
 {
     if (!flow.isComplete())
@@ -158,16 +161,26 @@ bool TrainingSession::answerChecklist(const std::string& response, std::ostream&
         out << "The checklist is already complete.\n";
         return false;
     }
-    if (checklist.answerCurrent(response, cockpit))
+
+    std::string normalized = response;
+    std::transform(normalized.begin(), normalized.end(), normalized.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    const std::string prefix = item->getChallenge() + " ";
+    if (normalized.rfind(prefix, 0) == 0)
+    {
+        normalized = normalized.substr(prefix.size());
+    }
+    if (checklist.answerCurrent(normalized, cockpit))
     {
         ++correctActions;
         out << "Checked.\n";
         return true;
     }
     ++checklistMistakes;
-    out << "Not correct. Hint: " << item->hint() << '\n';
+    out << "Not correct. Type HINT if you need help.\n";
     return false;
 }
+
 
 bool TrainingSession::isFinished() const
 {
@@ -189,7 +202,6 @@ void TrainingSession::generateReport(std::ostream& out) const
         << ", wrong action: " << wrongActions << ", checklist: " << checklistMistakes << ")\n"
         << "Checklist: " << (checklist.isComplete() ? "complete" : "incomplete")
         << " (cockpit checks: " << checklist.countCockpitChecks() << ")\n"
-        << "Accuracy: " << accuracy << "%\n"
         << "Accuracy: " << accuracy << "%\n"
         << "Hints used: " << hintsUsed << '\n';
 }
@@ -238,7 +250,8 @@ std::size_t TrainingSession::undoAvailable() const
     return history.size();
 }
 
-void TrainingSession::printLog(std::ostream& out) const {
+void TrainingSession::printLog(std::ostream& out) const
+{
     out << "Action log:\n";
     actionLog.print(out);
 }
